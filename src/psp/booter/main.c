@@ -39,9 +39,16 @@ enum BootConfigIndex {
 };
 
 enum BubbleDriver {
+#if ADRBUBBLE_ISAGE_CONFIG
+	/* On-disk order written by ABM and shown by the Adrenaline menu. */
+	BUBBLE_DRIVER_NP9660  = 0,
+	BUBBLE_DRIVER_INFERNO = 1,
+	BUBBLE_DRIVER_MARCH33 = 2,
+#else
 	BUBBLE_DRIVER_INFERNO = 0,
 	BUBBLE_DRIVER_MARCH33 = 1,
 	BUBBLE_DRIVER_NP9660  = 2,
+#endif
 };
 
 enum BubbleExecute {
