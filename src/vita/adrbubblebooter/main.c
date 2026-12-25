@@ -16,6 +16,15 @@ int sceAppMgrGetNameById(SceUID pid, char *name);
 
 #define ADRENALINE_TITLE_ID "PSPEMUCFW"
 #define CONFIG_FALLBACK_SIZE 0x60
+#define APP_CONFIG_PATH "ux0:app/" ADRENALINE_TITLE_ID "/adrenaline.bin"
+
+#if ADRBUBBLE_ISAGE_CONFIG
+/*
+ * Isage Adrenaline 8.1.0 and later prefer this file over APP_CONFIG_PATH and
+ * keep both in sync when both exist. Older versions only know the app path.
+ */
+#define DATA_CONFIG_PATH "ux0:data/" ADRENALINE_TITLE_ID "/adrenaline.bin"
+#endif
 
 typedef struct LegacyBootInfo {
 	int32_t fields[8];      /* 0x00..0x1F: legacy scalar settings. */
@@ -65,10 +74,14 @@ int module_start(SceSize args, void *argp) {
 
 	sprintf(bubble_boot_path, "ux0:app/%s/data/boot.bin", app_title_id);
 	sprintf(bubble_config_path, "ux0:app/%s/data/config.bin", app_title_id);
+#if ADRBUBBLE_ISAGE_CONFIG
 	strcpy(
 		adrenaline_config_path,
-		"ux0:app/" ADRENALINE_TITLE_ID "/adrenaline.bin"
+		check_file(DATA_CONFIG_PATH) >= 0 ? DATA_CONFIG_PATH : APP_CONFIG_PATH
 	);
+#else
+	strcpy(adrenaline_config_path, APP_CONFIG_PATH);
+#endif
 
 	if (check_file(bubble_boot_path) < 0)
 		return sceKernelExitProcess(0);
@@ -134,6 +147,11 @@ int module_start(SceSize args, void *argp) {
 		const char *output = boot_info.customized == 1
 			? bubble_config_path
 			: adrenaline_config_path;
+#if ADRBUBBLE_ISAGE_CONFIG
+		/* Keep the app copy current for Adrenaline versions that only read it. */
+		if (strcasecmp(output, DATA_CONFIG_PATH) == 0 && check_file(APP_CONFIG_PATH) >= 0)
+			write_file(APP_CONFIG_PATH, config, config_size);
+#endif
 		if (write_file(output, config, config_size) >= 0)
 			return 0;
 	}

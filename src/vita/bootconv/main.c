@@ -69,6 +69,14 @@ int module_start(SceSize args, void *argp) {
 		return 0;
 
 	memset(adrenaline_config, 0, sizeof(adrenaline_config));
+#if ADRBUBBLE_ISAGE_CONFIG
+	/* Adrenaline 8.1.0 and later prefer ux0:data and fall back to ux0:app. */
+	if (read_file(
+			"ux0:data/" ADRENALINE_TITLE_ID "/adrenaline.bin",
+			adrenaline_config,
+			sizeof(adrenaline_config)
+		) < 0)
+#endif
 	read_file(
 		"ux0:app/" ADRENALINE_TITLE_ID "/adrenaline.bin",
 		adrenaline_config,

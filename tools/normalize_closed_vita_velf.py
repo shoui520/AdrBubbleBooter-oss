@@ -17,32 +17,45 @@ import sys
 from pathlib import Path
 
 
+# Each module is keyed by the SHA-256 of its raw VELF. The Leecherman/TheFloW
+# profiles restore gaps evidenced by the closed modules; the Isage profiles
+# apply the same gaps to the larger Adrenaline 8 builds.
 PROFILES = {
     "adrbubblebooter": {
-        "input_sha256": {
-            # Leecherman/TheFloW configuration layout.
-            "006e11d82a6a067d975885f4946f79d94151b4411b0a53e20e035bea86313b0a",
-            # Isage Adrenaline 8 configuration layout.
-            "ed966e28f90fe83a4933e135e0cf4502c1e147d617c858f0c542338d8ecad75d",
+        # Leecherman/TheFloW configuration layout.
+        "006e11d82a6a067d975885f4946f79d94151b4411b0a53e20e035bea86313b0a": {
+            "input_size": 0x12962,
+            "old_relocation": 0x11D50,
+            "new_relocation": 0x11DA0,
+            "relocation_size": 0x738,
+            "output_size": 0x129BA,
         },
-        "input_size": 0x12962,
-        "old_relocation": 0x11D50,
-        "new_relocation": 0x11DA0,
-        "relocation_size": 0x738,
-        "output_size": 0x129BA,
+        # Isage Adrenaline 8 configuration layout.
+        "800fbdfa46c81c7cb12f56f4b0aac6adfe86a8e56c9ee43b1089eb5c8d045d8e": {
+            "input_size": 0x129C6,
+            "old_relocation": 0x11D70,
+            "new_relocation": 0x11DC0,
+            "relocation_size": 0x774,
+            "output_size": 0x12A1E,
+        },
     },
     "bootconv": {
-        "input_sha256": {
-            # Leecherman/TheFloW configuration layout.
-            "5fca7818213968c9c1004f3d12449ff39d3a3d1bb6b5528fe45f5c9f16528422",
-            # Isage Adrenaline 8 configuration layout.
-            "9d533a44b615fd5d8fa556fc0202d5cd507110e98ba6c835100ce1c21d901889",
+        # Leecherman/TheFloW configuration layout.
+        "5fca7818213968c9c1004f3d12449ff39d3a3d1bb6b5528fe45f5c9f16528422": {
+            "input_size": 0x12ABA,
+            "old_relocation": 0x11EE0,
+            "new_relocation": 0x11F10,
+            "relocation_size": 0x6FC,
+            "output_size": 0x12AF2,
         },
-        "input_size": 0x12ABA,
-        "old_relocation": 0x11EE0,
-        "new_relocation": 0x11F10,
-        "relocation_size": 0x6FC,
-        "output_size": 0x12AF2,
+        # Isage Adrenaline 8 configuration layout.
+        "c35977f2eb6d56dad2f34f09490819b4b1ccc8a9ca5d194585bb304a699c4940": {
+            "input_size": 0x12AE2,
+            "old_relocation": 0x11EF0,
+            "new_relocation": 0x11F20,
+            "relocation_size": 0x714,
+            "output_size": 0x12B1A,
+        },
     },
 }
 
@@ -72,10 +85,10 @@ def u32(data: bytes, offset: int) -> int:
 
 
 def normalize(data: bytes, module: str) -> bytes:
-    profile = PROFILES[module]
     digest = hashlib.sha256(data).hexdigest()
+    profile = PROFILES[module].get(digest)
+    require(profile is not None, f"input VELF hash changed: {digest}")
     require(len(data) == profile["input_size"], "input VELF size changed")
-    require(digest in profile["input_sha256"], f"input VELF hash changed: {digest}")
     require(data[:7] == b"\x7fELF\x01\x01\x01", "input is not little-endian ELF32")
     require(u32(data, 0x1C) == PROGRAM_HEADER_OFFSET, "program-header offset changed")
     old_section_table = u32(data, 0x20)

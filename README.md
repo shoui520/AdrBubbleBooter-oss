@@ -100,16 +100,27 @@ the original Leecherman label order instead.
 
 Isage Adrenaline 8 uses a different configuration layout and PSP boot-mode
 numbering. Its modules cannot be mixed with the Leecherman/TheFloW modules.
-The compatible Adrenaline source revision is pinned under
-`integration/adrenaline-isage/`; check out that revision before building.
-This path additionally requires a current PSPDEV and VitaSDK supported by
-Isage's build system.
+Two releases are supported, each with its own pinned source revision:
+
+| Adrenaline | Pinned under | Revision |
+| --- | --- | --- |
+| 8.1.0 | `integration/adrenaline-isage-v8.1.0/` | `9396a771bd2d2c28d4cc1a5c03ebe20253f957f9` |
+| 8.0.2 | `integration/adrenaline-isage/` | `23a61f9af7b794f474b4351cef6edc3adf93b64f` |
+
+`booter.prx`, `adrbubblebooter.suprx`, and `bootconv.suprx` are the same files
+for both releases. The Adrenaline kernel, user, and VSH modules are not: always
+install the set built from one revision.
+
+Check out the revision you want before building. This path additionally
+requires a current PSPDEV and VitaSDK supported by Isage's build system.
+Adrenaline 8.1.0 needs a PSPDEV recent enough to declare
+`sceKernelSetQTGP3`; older installations fail during the CEF build.
 
 ```sh
 git clone https://github.com/shoui520/Adrenaline-isage.git \
   /path/to/Adrenaline-isage
 git -C /path/to/Adrenaline-isage checkout \
-  23a61f9af7b794f474b4351cef6edc3adf93b64f
+  9396a771bd2d2c28d4cc1a5c03ebe20253f957f9
 ```
 
 Build the Isage PSP booter with the same locked PSP toolchains used above:
